@@ -1,6 +1,8 @@
 use anyhow::Ok;
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 use std::path::PathBuf;
+
+use crate::{parser::parse_telegram, status::AppStatus};
 
 mod model;
 mod parser;
@@ -14,6 +16,12 @@ struct Cli {
     command: Commands,
 }
 
+#[derive(Args)]
+struct RunArgs {
+    #[arg(short, long)]
+    file: Option<String>,
+}
+
 #[derive(Subcommand)]
 enum Commands {
     #[command(arg_required_else_help = true)]
@@ -23,7 +31,7 @@ enum Commands {
         file: PathBuf,
     },
     #[command(about = "Run the application")]
-    Run {},
+    Run(RunArgs),
     #[command(about = "Display status of the application")]
     Status {},
 }
@@ -39,7 +47,24 @@ fn main() -> anyhow::Result<()> {
             println!("{json}");
             Ok(())
         }
-        Commands::Run {} => Ok(()),
+        Commands::Run(args) => {
+            match args.file {
+                Some(file) => {
+                    let mut status: AppStatus =
+                        AppStatus::new(format!("file://{}", file).to_string());
+                    let raw = std::fs::read_to_string(file)?;
+                    let measurement = parse_telegram(&raw.to_string())?;
+                    status.record_success(measurement.clone(), raw);
+                    let json = serde_json::to_string_pretty(&status)?;
+                    println!("{json}")
+                }
+                None => {
+                    println!("Running without file")
+                }
+            }
+
+            Ok(())
+        }
         Commands::Status {} => Ok(()),
     }
 }

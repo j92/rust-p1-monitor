@@ -1,6 +1,5 @@
-use serde_json::Number;
-
 use crate::model::Measurement;
+use serde::Serialize;
 
 mod tests {
     #[test]
@@ -29,6 +28,7 @@ mod tests {
     }
 }
 
+#[derive(serde::Serialize)]
 pub struct AppStatus {
     pub last_measurement: Option<Measurement>,
     pub parse_errors: i32,
