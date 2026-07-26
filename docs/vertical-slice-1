@@ -1,0 +1,192 @@
+# Vertical Slice 1 — Live laatste meting
+
+De allereerste verticale slice is bewust klein, maar wel end-to-end:
+
+> Lees één of meerdere P1-telegrammen in, parse de belangrijkste waarden, bewaar de laatste meting als actuele status, sla die op in SQLite en maak die lokaal opvraagbaar via CLI en HTTP.
+
+## Doel
+
+Bewijzen dat de volledige keten werkt:
+
+```text
+P1-poort / testbestand
+        ↓
+raw telegram
+        ↓
+parser
+        ↓
+Measurement struct
+        ↓
+actuele status
+        ↓
+SQLite opslag
+        ↓
+CLI + HTTP uitlezen
+```
+
+## Scope
+
+### 1. CLI basis
+
+Bijvoorbeeld één binary:
+
+```bash
+p1-monitor read-raw --port /dev/ttyUSB0
+p1-monitor run --config config.toml
+p1-monitor status
+```
+
+Voor de eerste slice mogen dit ook minder commando’s zijn, bijvoorbeeld alleen:
+
+```bash
+p1-monitor run --port /dev/ttyUSB0
+```
+
+### 2. P1 input
+
+Minimaal:
+
+- seriële poort configureerbaar
+- baudrate configureerbaar
+- telegrammen herkennen van begin `/` tot checksum/einde `!`
+
+Praktisch handig voor de eerste slice:
+
+- ook input uit een lokaal voorbeeldbestand ondersteunen
+
+Bijvoorbeeld:
+
+```bash
+p1-monitor parse-file examples/telegram.txt
+```
+
+Dat maakt ontwikkelen makkelijker zonder fysieke meter.
+
+### 3. Parser voor beperkte set velden
+
+Niet meteen alle DSMR-velden. Alleen de kern:
+
+- meter timestamp
+- totaal verbruik tarief 1
+- totaal verbruik tarief 2
+- totaal teruglevering tarief 1
+- totaal teruglevering tarief 2
+- huidig verbruik
+- huidige teruglevering
+- gasmeterstand, optioneel
+- DSMR-versie indien aanwezig via `1-3:0.2.8`
+
+Output intern bijvoorbeeld als:
+
+```rust
+Measurement {
+    meter_timestamp,
+    electricity_import_t1_kwh,
+    electricity_import_t2_kwh,
+    electricity_export_t1_kwh,
+    electricity_export_t2_kwh,
+    power_import_kw,
+    power_export_kw,
+    gas_m3,
+}
+```
+
+### 4. Actuele status
+
+De applicatie houdt de laatst succesvolle meting in memory bij.
+
+Inclusief simpele statusvelden:
+
+- laatste succesvolle meting
+- laatste raw telegram, optioneel
+- aantal parsefouten
+- laatste foutmelding
+- P1 connection status
+
+### 5. SQLite opslag
+
+Bij iedere succesvolle parse wordt één record opgeslagen.
+
+Minimale tabel:
+
+```sql
+measurements (
+  id INTEGER PRIMARY KEY,
+  received_at TEXT NOT NULL,
+  meter_timestamp TEXT,
+  electricity_import_t1_kwh REAL,
+  electricity_import_t2_kwh REAL,
+  electricity_export_t1_kwh REAL,
+  electricity_export_t2_kwh REAL,
+  power_import_kw REAL,
+  power_export_kw REAL,
+  gas_m3 REAL,
+  raw_telegram TEXT
+)
+```
+
+Geen complexe migraties nodig in slice 1; simpele init is genoeg.
+
+### 6. Lokale HTTP API
+
+Alleen localhost.
+
+Minimale endpoints:
+
+```text
+GET /health
+GET /status
+GET /measurements/latest
+```
+
+Voorbeeld:
+
+```json
+{
+  "last_seen": "2026-01-01T12:00:00Z",
+  "power_import_kw": 0.421,
+  "power_export_kw": 0.0,
+  "gas_m3": 1234.567,
+  "connection": "connected"
+}
+```
+
+### 7. Logging
+
+Minimaal loggen:
+
+- applicatie gestart
+- seriële poort geopend
+- telegram ontvangen
+- parse succesvol
+- parsefout
+- meting opgeslagen
+- HTTP-server gestart
+
+## Nog expliciet niet in slice 1
+
+Niet doen:
+
+- webdashboard
+- MQTT
+- Prometheus
+- Home Assistant
+- authenticatie
+- meerdere meters
+- uitgebreide DSMR ondersteuning
+- slimme reconnect-strategieën beyond simpele retry
+- analyses/grafieken
+
+## Acceptatiecriteria
+
+De slice is klaar als je dit kunt doen:
+
+1. Applicatie starten met een P1-poort of testtelegram.
+2. Eén geldig telegram wordt gelezen.
+3. Belangrijke velden worden geparsed.
+4. De meting wordt opgeslagen in SQLite.
+5. `GET /status` geeft de actuele waarden terug.
+6. `GET /health` geeft OK terug.
+7. Logs tonen duidelijk wat er gebeurt.
+
+Kort gezegd: **niet eerst alle lagen perfect ontwerpen, maar één dunne werkende route van P1-data naar lokale API en database.**
