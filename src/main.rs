@@ -1,3 +1,4 @@
+use anyhow::Ok;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
@@ -26,18 +27,18 @@ enum Commands {
     Status {},
 }
 
-fn main() {
+fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
         Commands::ParseFile { file } => {
-            println!("Parsing file: {}", file.display());
+            let raw = std::fs::read_to_string(file)?;
+            let measurement = parser::parse_telegram(&raw)?;
+            let json = serde_json::to_string_pretty(&measurement)?;
+            println!("{json}");
+            Ok(())
         }
-        Commands::Run {} => {
-            println!("Run is not yet implemented");
-        }
-        Commands::Status {} => {
-            println!("Status is not yet implemented");
-        }
+        Commands::Run {} => Ok(()),
+        Commands::Status {} => Ok(()),
     }
 }

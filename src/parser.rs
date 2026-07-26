@@ -64,7 +64,6 @@ pub fn parse_telegram(raw: &str) -> anyhow::Result<Measurement> {
     };
 
     for line in raw.lines() {
-        println!("Parsing line: {}", line);
         if let Some(rest) = line.strip_prefix("1-0:1.7.0(") {
             let value = rest.split("*").next().unwrap();
 
