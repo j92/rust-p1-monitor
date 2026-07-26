@@ -28,7 +28,7 @@ De slice is klaar als:
 
 ## 1. Onderdelen om het programma in Rust te bouwen
 
-### 1.1 Rust-projectbasis
+### 1.1 Rust-projectbasis — done
 
 Nodig:
 
