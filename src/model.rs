@@ -1,6 +1,6 @@
 use serde::Serialize;
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug, PartialEq, Clone)]
 pub struct Measurement {
     pub power_import_kw: Option<f64>,
     pub power_export_kw: Option<f64>,

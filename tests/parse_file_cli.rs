@@ -26,3 +26,20 @@ fn parse_file_prints_measurement_as_json() {
     assert_eq!(json["power_import_kw"], 0.421);
     assert_eq!(json["gas_m3"], 8043.407);
 }
+
+#[test]
+fn parse_file_prints_example_telegram_as_json() {
+    let output = Command::cargo_bin("p1-monitor")
+        .unwrap()
+        .arg("parse-file")
+        .arg("examples/telegram.txt")
+        .output()
+        .unwrap();
+
+    assert!(output.status.success());
+
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+
+    assert_eq!(json["power_import_kw"], 0.0);
+    assert_eq!(json["gas_m3"], 8043.407);
+}

@@ -401,7 +401,7 @@ Deliverable:
 p1-monitor --help
 ```
 
-## Fase 1 — Parser vanaf voorbeeldbestand
+## Fase 1 — Parser vanaf voorbeeldbestand — done
 
 Doel: zonder hardware al waarde leveren.
 
@@ -432,7 +432,7 @@ Acceptatie:
 - testtelegram wordt geparsed
 - tests voor minimaal 5 OBIS-codes
 
-## Fase 2 — Measurement model + actuele status
+## Fase 2 — Measurement model + actuele status — in progress
 
 Doel: laatste succesvolle meting in memory bewaren.
 
@@ -459,6 +459,12 @@ Acceptatie:
 
 - app houdt laatste meting vast
 - parse errors worden geteld
+
+Voortgang:
+
+- [x] `AppStatus` kan laatste succesvolle meting en raw telegram bewaren
+- [x] parse errors worden geteld en laatste fout wordt bewaard
+- [ ] `run --file examples/telegram.txt` koppelt file -> parser -> status
 
 ## Fase 3 — SQLite
 

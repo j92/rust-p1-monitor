@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 mod model;
 mod parser;
+mod status;
 
 #[derive(Parser)]
 #[command(name = "P1 monitor")]
