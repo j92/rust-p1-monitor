@@ -1,6 +1,8 @@
+use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
-use clap::{Parser, Subcommand};
+mod model;
+mod parser;
 
 #[derive(Parser)]
 #[command(name = "P1 monitor")]
