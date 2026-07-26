@@ -42,6 +42,16 @@ mod tests {
             Some("240101120000W".to_string())
         )
     }
+
+    // 0-1:24.2.1(260726090000S)(08043.407*m3) -> gas_m3
+    #[test]
+    fn it_should_parse_gas_m3() {
+        let raw = "0-1:24.2.1(260726090000S)(08043.407*m3)";
+
+        let measurement = parse_telegram(raw).unwrap();
+
+        assert_eq!(measurement.gas_m3, Some(8043.407))
+    }
 }
 
 pub fn parse_telegram(raw: &str) -> anyhow::Result<Measurement> {
@@ -50,6 +60,7 @@ pub fn parse_telegram(raw: &str) -> anyhow::Result<Measurement> {
         power_export_kw: None,
         electricity_import_t1_kwh: None,
         meter_timestamp: None,
+        gas_m3: None,
     };
 
     for line in raw.lines() {
@@ -73,6 +84,12 @@ pub fn parse_telegram(raw: &str) -> anyhow::Result<Measurement> {
             let value = rest.split(")").next().unwrap();
 
             measurement.meter_timestamp = Some(value.to_string());
+        }
+        if let Some(rest) = line.strip_prefix("0-1:24.2.1(") {
+            let parts: Vec<&str> = rest.split(")(").collect();
+            let value = parts[1].split("*").next().unwrap();
+
+            measurement.gas_m3 = Some(value.parse::<f64>()?);
         }
     }
 
