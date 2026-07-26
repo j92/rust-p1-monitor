@@ -60,7 +60,7 @@ Bijvoorbeeld:
 p1-monitor parse-file examples/telegram.txt
 ```
 
-Dat maakt ontwikkelen makkelijker zonder fysieke meter.
+Dat maakt ontwikkelen makkelijker zonder fysieke meter. Het bestand `examples/telegram.txt` bevat een echt telegram uit de eigen slimme meter. De gebruikte Raspberry Pi commands om dit telegram uit `/dev/ttyUSB0` te lezen staan in [`docs/read-real-p1-telegram.md`](read-real-p1-telegram.md).
 
 ### 3. Parser voor beperkte set velden
 
